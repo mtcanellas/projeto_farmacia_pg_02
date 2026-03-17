@@ -1,4 +1,4 @@
-import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
+import { HttpException, HttpStatus, Injectable, PreconditionFailedException } from "@nestjs/common";
 import { DeleteResult, LessThan, Like, MoreThan, Repository } from "typeorm";
 import { Produto } from "../entities/produto.entity";
 import { CategoriaService } from "../../categoria/services/categoria.service";
@@ -6,6 +6,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 
 @Injectable()
 export class ProdutoService {
+
     constructor(
         @InjectRepository(Produto)
         private produtoRepository: Repository<Produto>,
@@ -77,5 +78,43 @@ export class ProdutoService {
 
     }
 
+    //                       EXTRAS PESQUISA POR MAIOR E MENOR PRECO
+
+    async FindAllByPrecoMaior(preco: number): Promise<Produto[]>{
+        const maior = await this.produtoRepository.find({
+           where:{ 
+            preco: MoreThan(preco)}, //Para valores acima 
+            relations:{
+                categoria: true
+            },
+            order: {
+            preco: "ASC"
+        }
+        })
+
+        if(!maior.length)
+         throw new HttpException('Produto não encontrado!', HttpStatus.NOT_FOUND)     
+        return maior; 
+    }
+
+    
+    async FindAllByPrecoMenor(preco: number): Promise<Produto[]>{
+        const menor = await this.produtoRepository.find({
+            
+            where: {
+                preco: LessThan(preco)}, // Para valores abaixo
+            relations:{
+                categoria: true
+            },    
+            order: {
+            preco: "DESC"
+        }
+        })
+
+        if(!menor.length)
+         throw new HttpException('Produto não encontrado!', HttpStatus.NOT_FOUND)     
+        return menor; 
+    }
+    
     
 }

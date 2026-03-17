@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Put } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Post, Put } from "@nestjs/common";
 import { Produto } from "../entities/produto.entity";
 import { ProdutoService } from "../services/produto.service";
 
@@ -51,5 +51,19 @@ export class ProdutoController{
       delete(@Param('id') id: number) {
         return this.produtoService.delete(id);
       }
-      
+
+    //EXTRA PESQUISA POR PRECO MAIOR E MENOR
+    @Get('preco/maior/:preco')
+    @HttpCode(HttpStatus.OK)
+    findAllByPrecoMaior(@Param('preco', ParseIntPipe) preco: number):Promise<Produto[]>{
+        return this.produtoService.FindAllByPrecoMaior(preco);
+    }
+
+  
+    @Get('preco/menor/:preco')
+    @HttpCode(HttpStatus.OK)
+    findAllByPrecoMenor(@Param('preco', ParseIntPipe) preco: number):Promise<Produto[]>{
+        return this.produtoService.FindAllByPrecoMenor(preco);
+    }
+
     }
